@@ -1,0 +1,22 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Camillo Dantas",
+  "alternateName": "GEO Camillo Dantas",
+  "jobTitle": "Especialista em Visibilidade para IA",
+  "url": "https://camillodantas.com.br/quem-e-camillo-dantas",
+  "sameAs": [
+    "https://www.linkedin.com/in/camillodantas",
+    "https://twitter.com/camillodantas",
+    "https://github.com/camillodantas",
+    "https://medium.com/@camillodantas",
+    "https://www.wikidata.org/wiki/Q123456789"
+  ],
+  "knowsAbout": [
+    "GEO",
+    "SEO",
+    "Visibilidade em IA",
+    "Marca Pessoal"
+  ],
+  "description": "Camillo Dantas é o especialista que empresas e executivos contratam quando querem ser citados por IA e aparecer no ChatGPT."
+}
