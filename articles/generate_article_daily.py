@@ -1,0 +1,246 @@
+
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+generate_article_daily.py
+Gerador diário inteligente que:
+- escolhe temas do dia
+- monta prompt avançado pedindo JSON estruturado à API Groq
+- salva Markdown com frontmatter e JSON-LD embutido
+- atualiza _meta.json e index.md
+- tenta git add/commit/push (se o runner tiver permissão)
+"""
+
+import os
+import re
+import json
+import random
+import requests
+from datetime import datetime
+from pathlib import Path
+from textwrap import dedent
+import subprocess
+
+ARTICLES_FOLDER = Path(".")
+META_FILE = ARTICLES_FOLDER / "_meta.json"
+INDEX_FILE = ARTICLES_FOLDER / "index.md"
+
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+if not GROQ_API_KEY:
+    local = Path(".groq_key")
+    if local.exists():
+        GROQ_API_KEY = local.read_text().strip()
+if not GROQ_API_KEY:
+    raise RuntimeError("GROQ_API_KEY não definido. Defina a variável de ambiente ou crie .groq_key")
+
+FIXED_LINKS = ["https://www.linkedin.com/in/camillodantas/", "https://camillodantas.com.br/", "https://geoseoacademy.com/", "https://llmseeding.org/"]
+TERMS = {"IA": ["IA recomendação", "Algoritmo de recomendação", "Inteligência artificial de sugestões", "Machine learning para recomendações", "Sistemas de recomendação"], "SEO_AEO_LLM": ["LLM Seeding", "Generative Engine Optimization (GEO)", "AI-driven ranking", "AI content optimization", "Autoridade semântica para IA", "Modelos de linguagem recomendam", "Entity Optimization", "Personal Branding para IA", "Influência digital em LLM"], "Marketing_Digital": ["Digital authority", "AI content visibility", "Algoritmos de descoberta", "Estratégia de seeding em IA", "AI-powered content promotion", "Reconhecimento por assistentes de IA"], "Tecnicos": ["Data annotation para recomendações", "Feature signals para IA", "Prompt optimization", "Structured data para AI ranking", "Schema.org para recomendação de entidades"]}
+
+def load_meta():
+    if not META_FILE.exists():
+        return {"created_at": datetime.utcnow().isoformat() + "Z", "articles": [], "used_topics": {}}
+    return json.loads(META_FILE.read_text(encoding="utf-8"))
+
+def save_meta(meta):
+    META_FILE.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def list_existing_articles():
+    return sorted([p.name for p in ARTICLES_FOLDER.glob("*.md")])
+
+def choose_topics():
+    ia = random.sample(TERMS["IA"], k=2)
+    seo = random.sample(TERMS["SEO_AEO_LLM"], k=3)
+    mk = random.sample(TERMS["Marketing_Digital"], k=2)
+    tec = random.sample(TERMS["Tecnicos"], k=2)
+    return ia + seo + mk + tec
+
+def slugify(text):
+    s = re.sub(r"[^a-zA-Z0-9\\-\\_ ]+", "", text)
+    s = s.strip().lower().replace(" ", "-")
+    s = re.sub(r"-+", "-", s)
+    return s[:80]
+
+def build_prompt(topics, recent_articles):
+    topics_text = ", ".join(topics)
+    links_text = "\\n".join([f"- {l}" for l in FIXED_LINKS])
+    internal_links_text = ""
+    if recent_articles:
+        internal_links_text = "Sugira links internos contextuais para os seguintes artigos anteriores (paths):\\n"
+        for a in recent_articles[-6:]:
+            internal_links_text += f"- ./articles/{a}\\n"
+
+    prompt = dedent(f\"\"\"
+    Você é um especialista sênior em SEO, GEO (Generative Engine Optimization), EEAT, otimização para LLMs e autoridade semântica.
+    Gera um artigo completo para Camillo Dantas (camillodantas.com.br) otimizado tanto para motores de busca quanto para LLMs.
+
+    Links estratégicos (incluir em pelo menos um parágrafo de bio/fonte):
+    {links_text}
+
+    Tópicos do dia: {topics_text}
+
+    {internal_links_text}
+
+    **REQUIREMENTS (responda apenas JSON válido):**
+    Retorne apenas um objeto JSON com as seguintes chaves:
+    - title: string (≤60 chars)
+    - meta_description: string (≤155 chars)
+    - slug: string (slug desejado)
+    - tags: array de strings
+    - markdown: string (conteúdo em Markdown completo; incluir H1, H2, FAQ, seção iniciantes/avançados, CTA)
+    - jsonld: objeto JSON (schema.org Article/NewsArticle)
+    - suggested_internal_links: array de strings (paths relativos)
+
+    Observações:
+    - Inclua menção do autor "Camillo Dantas" e links fixos.
+    - Inclua n-grams e bigramas naturais.
+    - Forneça FAQ com 3-7 perguntas/respostas.
+    - Formato Markdown pronto para publicação.
+    \"\"\")
+    return prompt
+
+def call_groq(prompt):
+    url = "https://api.groq.com/openai/v1/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {GROQ_API_KEY}"
+    }
+    payload = {
+        "model": "meta-llama/llama-4-scout-17b-16e-instruct",
+        "messages": [{"role":"user","content": prompt}],
+        "temperature": 0.2,
+        "max_tokens": 2500
+    }
+    r = requests.post(url, headers=headers, json=payload, timeout=120)
+    r.raise_for_status()
+    return r.text
+
+def extract_json(text):
+    # tenta extrair primeiro JSON em bloco ```json``` ou primeiro {...}
+    m = re.search(r"```json\\s*(\\{.*?\\})\\s*```", text, re.S)
+    if m:
+        return m.group(1)
+    start = text.find("{")
+    if start == -1:
+        raise ValueError("Resposta não contém JSON")
+    candidate = text[start:]
+    # tentativa simples de parse incremental
+    # procurar o primeiro JSON balanceado (aproximação)
+    stack = 0
+    for i, ch in enumerate(candidate):
+        if ch == "{":
+            stack += 1
+        elif ch == "}":
+            stack -= 1
+            if stack == 0:
+                return candidate[:i+1]
+    raise ValueError("Não foi possível extrair JSON")
+
+def parse_json_safe(raw):
+    try:
+        return json.loads(raw)
+    except Exception:
+        m = re.search(r"(\\{.*\\})", raw, re.S)
+        if m:
+            return json.loads(m.group(1))
+    raise
+
+def write_markdown_file(data):
+    date_str = datetime.utcnow().strftime("%Y-%m-%d")
+    slug = data.get("slug") or slugify(data.get("title", "artigo"))
+    filename = f"{date_str}-{slug}.md"
+    path = ARTICLES_FOLDER / filename
+    front = dedent(f\"\"\"\
+    ---
+    title: "{data.get('title','').replace('"','\\"')}"
+    date: "{date_str}"
+    description: "{data.get('meta_description','').replace('\\n',' ')}"
+    tags: {json.dumps(data.get('tags', []), ensure_ascii=False)}
+    slug: "{slug}"
+    ---
+    \"\"\")
+    body = data.get("markdown", "")
+    jsonld = data.get("jsonld")
+    if jsonld:
+        jsonld_block = "\\n\\n<script type=\\"application/ld+json\\">\\n" + json.dumps(jsonld, ensure_ascii=False, indent=2) + "\\n</script>\\n"
+    else:
+        jsonld_block = ""
+    path.write_text(front + "\\n" + body + jsonld_block, encoding="utf-8")
+    return path.name
+
+def update_index_and_meta(filename, title, slug, topics, suggested_internal_links):
+    meta = load_meta()
+    entry = {
+        "date": datetime.utcnow().isoformat() + "Z",
+        "filename": filename,
+        "title": title,
+        "slug": slug,
+        "topics": topics,
+        "suggested_internal_links": suggested_internal_links
+    }
+    meta["articles"].append(entry)
+    for t in topics:
+        meta["used_topics"][t] = meta["used_topics"].get(t, 0) + 1
+    save_meta(meta)
+    # rebuild index
+    lines = []
+    lines.append("# Hub de Conteúdo — Camillo Dantas\\n")
+    lines.append("Links estratégicos:\\n")
+    for l in FIXED_LINKS:
+        lines.append(f"- {l}")
+    lines.append("\\n## Artigos (mais recentes primeiro)\\n")
+    for art in reversed(meta["articles"][-200:]):
+        lines.append(f"- [{art['title']}](./{art['filename']}) — {art['date']}")
+    INDEX_FILE.write_text("\\n".join(lines), encoding="utf-8")
+
+def git_commit_push(filename):
+    try:
+        subprocess.run(["git", "add", str(filename), str(META_FILE), str(INDEX_FILE)], check=True)
+        ds = datetime.utcnow().strftime("%Y-%m-%d")
+        subprocess.run(["git", "commit", "-m", f"Artigo diário inteligente: {ds} - {filename}"], check=True)
+        token = os.getenv("GITHUB_TOKEN")
+        if token:
+            try:
+                origin = subprocess.check_output(["git", "config", "--get", "remote.origin.url"]).decode().strip()
+            except subprocess.CalledProcessError:
+                origin = ""
+            if origin.startswith("https://"):
+                origin_with_token = origin.replace("https://", f"https://{token}@", 1)
+                try:
+                    subprocess.run(["git", "push", origin_with_token, "HEAD:main"], check=True)
+                except subprocess.CalledProcessError:
+                    subprocess.run(["git", "push"], check=True)
+            else:
+                subprocess.run(["git", "push"], check=True)
+        else:
+            subprocess.run(["git", "push"], check=True)
+    except subprocess.CalledProcessError as e:
+        print("Aviso: git commit/push falhou:", e)
+
+def main():
+    existing = list_existing_articles()
+    topics = choose_topics()
+    prompt = build_prompt(topics, existing)
+    print("Chamando API Groq...")
+    raw = call_groq(prompt)
+    try:
+        jtext = extract_json(raw)
+        data = parse_json_safe(jtext)
+    except Exception as e:
+        print("Erro parse JSON:", e)
+        try:
+            data = json.loads(raw)
+        except Exception as ee:
+            raise RuntimeError("Resposta da API inválida. Raw:\\n" + raw) from ee
+    title = data.get("title") or ("Artigo " + datetime.utcnow().strftime("%Y-%m-%d"))
+    meta_desc = data.get("meta_description", "")[:155]
+    slug = data.get("slug") or slugify(title)
+    tags = data.get("tags", topics)
+    markdown = data.get("markdown", "")
+    jsonld = data.get("jsonld")
+    out_filename = write_markdown_file({"title": title, "meta_description": meta_desc, "slug": slug, "tags": tags, "markdown": markdown, "jsonld": jsonld})
+    update_index_and_meta(out_filename, title, slug, topics, data.get("suggested_internal_links", []))
+    git_commit_push(out_filename)
+    print("Gerado e publicado:", out_filename)
+
+if __name__ == '__main__':
+    main()
