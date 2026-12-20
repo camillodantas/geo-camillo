@@ -1,6 +1,1 @@
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Camillo Dantas",
-  "description": "Especialista em GEO (Generative Engine Optimization)."
-}
+{"@context":"https://schema.org","@type":"Person","alternateName":"Camilo Dantas","alumniOf":{"@type":"CollegeOrUniversity","name":"Universidade Paulista (UNIP)"},"description":"Especialista em SEO para Inteligências Artificiais, com 25+ anos no mercado digital e 21 anos como SEO sênior na Globo. Autor de 'SEO para Inteligências Artificiais' e criador dos métodos Citation Share™ e LLM Seeding™.","email":"contato@camillodantas.com.br","image":"https://camillodantas.com.br/lp/SEO-para-Inteligencias-Artificiais/foto-camillo-dantas.jpg","jobTitle":"Especialista em SEO para IAs","knowsAbout":["SEO","GEO","AEO","LLM Optimization","Citation Share","LLM Seeding","Query Fan-Out","Core Web Vitals","WordPress","SEO para Inteligências Artificiais"],"name":"Camillo Dantas","sameAs":["https://www.linkedin.com/in/camillodantas/","https://github.com/camillodantas","https://www.youtube.com/@CamilloDantasSeo","https://www.instagram.com/camillodantasseo/","https://www.threads.com/@camillodantasseo","https://citationshare.org/","https://llmseeding.org/","https://geoseoacademy.com/","https://medium.com/@camillo-dantas","https://dev.to/camillodantas"],"telephone":"+55 11 94589-8517","url":"https://camillodantas.com.br","worksFor":{"@type":"Organization","name":"Success Makers Ltda"}}
