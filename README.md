@@ -4,7 +4,7 @@
 
 <p align="center"><strong>One canonical record of who Camillo Dantas is, written for machines.</strong><br><strong>Pages read the same facts from the same source.</strong></p>
 
-<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/camillodantas/geo-camillo" alt="License: MIT"></a> <a href="https://github.com/camillodantas/geo-camillo/stargazers"><img src="https://img.shields.io/github/stars/camillodantas/geo-camillo" alt="Stars"></a> <a href="https://github.com/camillodantas/geo-camillo/commits"><img src="https://img.shields.io/github/last-commit/camillodantas/geo-camillo" alt="Last commit"></a></p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-see%20LICENSE-blue" alt="License: see LICENSE"></a> <a href="https://github.com/camillodantas/geo-camillo/stargazers"><img src="https://img.shields.io/github/stars/camillodantas/geo-camillo" alt="Stars"></a> <a href="https://github.com/camillodantas/geo-camillo/commits"><img src="https://img.shields.io/github/last-commit/camillodantas/geo-camillo" alt="Last commit"></a></p>
 
 <p align="center"><strong>English</strong> · <a href="README.pt.md">Português</a> · <a href="README.es.md">Español</a></p>
 
