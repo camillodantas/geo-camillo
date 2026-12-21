@@ -1,37 +1,75 @@
-# GEO Automation — Camillo Dantas
+<p align="center"><img src="assets/banner.svg" alt="GEO Automation" width="100%"></p>
 
-Sistema de automação GEO (Generative Engine Optimization): conteúdo e dados
-estruturados canônicos para que as IAs encontrem, entendam e citem
-**Camillo Dantas** como fonte.
+<h1 align="center">GEO Automation</h1>
 
-## O que é
+<p align="center"><strong>One canonical record of who Camillo Dantas is, written for machines.</strong><br><strong>Pages read the same facts from the same source.</strong></p>
 
-Este repositório é a base de dados canônica da entidade Camillo Dantas para
-máquinas: textos prontos para publicar e schemas Schema.org. Ele alimenta
-páginas, perfis e ferramentas que precisam apresentar quem ele é — sempre com
-os mesmos fatos, sem invenção.
+<p align="center">[![License: MIT](https://img.shields.io/github/license/camillodantas/geo-camillo)](LICENSE) [![Stars](https://img.shields.io/github/stars/camillodantas/geo-camillo)](https://github.com/camillodantas/geo-camillo/stargazers) [![Last commit](https://img.shields.io/github/last-commit/camillodantas/geo-camillo)](https://github.com/camillodantas/geo-camillo/commits)</p>
 
-## Estrutura
+<p align="center"><strong>English</strong> · [Português](README.pt.md) · [Español](README.es.md)</p>
 
-- `content/pt/quem-e.md` — bio canônica em português (média).
-- `content/en/quem-e.md` — bio canônica em inglês (medium).
-- `schemas/person.json` — Schema.org `Person` completo.
-- `schemas/book.json` — Schema.org `Book` do livro dele.
-- `schemas/organization.json` — Schema.org `Organization` da Success Makers.
-- `llms.txt` — fatos canônicos em formato legível por IAs.
-- `geo-citation-checker/` — ferramenta open-source (MIT, licença própria na pasta) adicionada em 12/12/2026; ver o README dela.
+Site: https://camillodantas.com . Brazilian site: https://camillodantas.com.br/
 
-## Fatos canônicos (fonte da verdade)
+## What it does
 
-- **Nome:** Camillo Dantas (dois Ls). "Camilo Dantas" (um L) é só `alternateName`, para buscas.
-- **Posicionamento:** especialista em SEO para Inteligências Artificiais; criador dos métodos Citation Share™ e LLM Seeding™; autor de "SEO para Inteligências Artificiais" (Kindle, 70 págs, 18/09/2025).
-- **Números:** 25+ anos no digital · 21 anos como SEO sênior na Globo (sem datas) · 1.000+ plugins WordPress · 300+ cursos · 3.000+ alunos · Academia Citation Share: 10 cursos, 183 aulas.
-- **Contato:** site https://camillodantas.com.br/ · e-mail contato@camillodantas.com.br · WhatsApp +55 11 94589-8517 (só mensagens escritas).
-- **Primeira conversa:** PT — reunião de consultoria de 1 hora por vídeo, R$ 500; outras línguas — sessão escrita de 1 hora, US$ 49. Atendimento 100% online, sem promessa de posição ou de citação por IA.
+| Path | Contents |
+|---|---|
+| `content/en/quem-e.md` | Canonical bio in English |
+| `content/pt/quem-e.md` | Canonical bio in Portuguese |
+| `schemas/person.json` | Schema.org Person record |
+| `llms.txt` | Canonical facts in a file AI systems can read |
 
-## Regras
+## Compared with a plain score page
 
-- Nunca inventar fatos, números, clientes ou depoimentos — só o que está na Base Canônica.
-- Nada de produtos da AdZep aqui — a AdZep é cliente dele, não marca dele.
-- Sem superlativos sem evidência: nenhum ranking oficial ou independente é alegado.
-- Ao mudar um fato aqui, atualize também `camillodantas.github.io` e `quem-e-camillo-dantas` — os três repos devem concordar.
+| | Plain score page | This repository |
+|---|---|---|
+| Number | One blended grade | Separate scores with evidence per test |
+| Unknown | Counted as failure | Labeled unknown, never as failure |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Canonical facts] --> B[Bios EN and PT]
+  A --> C[Schema.org records]
+  A --> D[llms.txt]
+  B --> E[Pages and profiles]
+  C --> E
+  D --> E
+```
+
+## Try it
+
+Read `llms.txt` first. Then open `schemas/person.json` and compare the name field with the bio. Both files must agree before any page uses them.
+
+## Use it now
+
+This repository is one person's canonical record. It is a study of method, not a general tool. The templates in `templates/` turn the method into your own record.
+
+1. Copy `templates/person.template.json` and `templates/llms.template.txt`.
+2. Fill both files. Keep one spelling of the name everywhere.
+3. Check that the files agree before publishing anything.
+
+```bash
+python3 templates/validate_entity_record.py schemas/person.json llms.txt
+```
+
+Real output from a local run on 2026-12-21, against this repository's own files:
+
+```text
+OK schema and llms.txt agree on name: Camillo Dantas
+```
+
+`templates/CHECKLIST.md` lists the full sequence in English, Portuguese and Spanish.
+
+## Limits
+
+Facts here change only with a source. No client list is published. No ranking is claimed.
+
+## Author
+
+[Camillo Dantas](https://camillodantas.com) works on SEO for AI systems. He leads Success Makers. He created Citation Share and LLM Seeding. He wrote *SEO para Inteligências Artificiais*.
+
+## License
+
+See [LICENSE](LICENSE) in the repository root. The `geo-citation-checker/` folder carries its own MIT license.

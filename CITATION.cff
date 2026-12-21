@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: If you use this work, cite it with the metadata below.
+title: "GEO Automation"
+authors:
+  - family-names: Dantas
+    given-names: Camillo
+repository-code: "https://github.com/camillodantas/geo-camillo"
