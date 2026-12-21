@@ -4,7 +4,7 @@
 
 <p align="center"><strong>Um registro canônico de quem é Camillo Dantas, escrito para máquinas.</strong><br><strong>As páginas leem os mesmos fatos da mesma fonte.</strong></p>
 
-<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/camillodantas/geo-camillo" alt="License: MIT"></a> <a href="https://github.com/camillodantas/geo-camillo/stargazers"><img src="https://img.shields.io/github/stars/camillodantas/geo-camillo" alt="Stars"></a> <a href="https://github.com/camillodantas/geo-camillo/commits"><img src="https://img.shields.io/github/last-commit/camillodantas/geo-camillo" alt="Last commit"></a></p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-see%20LICENSE-blue" alt="License: see LICENSE"></a> <a href="https://github.com/camillodantas/geo-camillo/stargazers"><img src="https://img.shields.io/github/stars/camillodantas/geo-camillo" alt="Stars"></a> <a href="https://github.com/camillodantas/geo-camillo/commits"><img src="https://img.shields.io/github/last-commit/camillodantas/geo-camillo" alt="Last commit"></a></p>
 
 <p align="center"><a href="README.md">English</a> · <strong>Português</strong> · <a href="README.es.md">Español</a></p>
 
